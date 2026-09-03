@@ -1,0 +1,40 @@
+{% if posts %}
+<h3 class="blueskyfeed-heading">{{ sidebar_title }}</h3>
+<ul class="blueskyfeed list-unstyled">
+    {% for post in posts %}
+    <li class="blueskyfeed-post">
+        {% if post.author_avatar_url %}
+        <img class="blueskyfeed-avatar" src="{{ post.author_avatar_url }}" alt="{{ post.author_full_name }}" width="32" height="32" loading="lazy">
+        {% endif %}
+        <h4 class="blueskyfeed-author">
+            {{ post.author_full_name }}
+            <small>
+                <a href="{{ post.author_profile_url }}" title="{{ post.author_full_name }}">{{ post.author_display_handle }}</a>
+            </small>
+        </h4>
+        {% if post.is_repost %}
+        <h6 class="blueskyfeed-repost">
+            <span class="blueskyfeed-repost-icon" aria-hidden="true">&#8635;</span>
+            <a href="{{ post.reposter_profile_url }}" title="{{ post.reposter_full_name }}">{{ post.reposter_full_name }}</a>
+        </h6>
+        {% endif %}
+        <p class="blueskyfeed-text">
+            {{ post.text_html }}
+            <br>
+            <small class="blueskyfeed-meta">
+                {% if post.created_at %}{{ post.created_at|timesince }} ago{% endif %}
+                <a href="{{ post.url }}" aria-label="Open post on Bluesky"><span class="blueskyfeed-external-link" aria-hidden="true">&#8599;</span></a>
+            </small>
+        </p>
+    </li>
+    {% endfor %}
+</ul>
+{% elif error %}
+<h3 class="blueskyfeed-heading">{{ sidebar_title }}</h3>
+<p class="blueskyfeed-empty">{{ error }}</p>
+{% elif profile_url %}
+<h3 class="blueskyfeed-heading">{{ sidebar_title }}</h3>
+<p class="blueskyfeed-empty">
+    <a href="{{ profile_url }}">Follow {{ display_handle }} on Bluesky</a>
+</p>
+{% endif %}
