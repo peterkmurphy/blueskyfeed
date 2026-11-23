@@ -73,6 +73,59 @@ class BlueskyFeedTests(SimpleTestCase):
         self.assertIsInstance(html, SafeString)
         self.assertIn('href="https://example.com"', html)
 
+    def test_render_richtext_allows_https_case_insensitive(self):
+        text = "Visit EXAMPLE.COM"
+        facets = [
+            {
+                "index": {"byteStart": 6, "byteEnd": 17},
+                "features": [
+                    {
+                        "$type": "app.bsky.richtext.facet#link",
+                        "uri": "HTTPS://EXAMPLE.COM",
+                    }
+                ],
+            }
+        ]
+        html = render_richtext(text, facets)
+        self.assertIn('href="HTTPS://EXAMPLE.COM"', html)
+
+    def test_render_richtext_rejects_javascript_uri(self):
+        text = "Click here now"
+        facets = [
+            {
+                "index": {"byteStart": 6, "byteEnd": 10},
+                "features": [
+                    {
+                        "$type": "app.bsky.richtext.facet#link",
+                        "uri": "javascript:alert(1)",
+                    }
+                ],
+            }
+        ]
+        with self.assertLogs("blueskyfeed.feed", level="WARNING"):
+            html = render_richtext(text, facets)
+        self.assertNotIn("<a ", html)
+        self.assertNotIn("javascript:", html)
+        self.assertIn("here", html)
+
+    def test_render_richtext_rejects_data_uri(self):
+        text = "Click here now"
+        facets = [
+            {
+                "index": {"byteStart": 6, "byteEnd": 10},
+                "features": [
+                    {
+                        "$type": "app.bsky.richtext.facet#link",
+                        "uri": "data:text/html,<script>alert(1)</script>",
+                    }
+                ],
+            }
+        ]
+        with self.assertLogs("blueskyfeed.feed", level="WARNING"):
+            html = render_richtext(text, facets)
+        self.assertNotIn("<a ", html)
+        self.assertNotIn("data:", html)
+
     @patch("blueskyfeed.feed.urlopen")
     def test_successful_feed_parses_posts(self, mock_urlopen):
         mock_urlopen.return_value.__enter__.return_value = BytesIO(

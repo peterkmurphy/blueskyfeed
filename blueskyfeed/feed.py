@@ -108,6 +108,18 @@ def _author_identity(author: dict[str, Any]) -> dict[str, str]:
     }
 
 
+def _safe_href(uri: str) -> str | None:
+    """Return uri if it uses an allowlisted scheme; otherwise None."""
+    cleaned = (uri or "").strip()
+    if not cleaned:
+        return None
+    lower = cleaned.lower()
+    if lower.startswith("https://") or lower.startswith("http://"):
+        return cleaned
+    logger.warning("Rejected Bluesky facet URI with disallowed scheme: %r", cleaned[:120])
+    return None
+
+
 def render_richtext(text: str, facets: list[Any] | None) -> SafeString:
     if not text:
         return mark_safe("")
@@ -116,7 +128,8 @@ def render_richtext(text: str, facets: list[Any] | None) -> SafeString:
         return mark_safe(escape(text).replace("\n", "<br>"))
 
     encoded = text.encode("utf-8")
-    link_spans: list[tuple[int, int, str]] = []
+    # Third value is href or None (plain-text label only).
+    link_spans: list[tuple[int, int, str | None]] = []
     for facet in facets:
         index = facet.get("index") or {}
         start = int(index.get("byteStart", 0))
@@ -126,7 +139,7 @@ def render_richtext(text: str, facets: list[Any] | None) -> SafeString:
             if feature_type == "app.bsky.richtext.facet#link":
                 uri = feature.get("uri")
                 if uri:
-                    link_spans.append((start, end, str(uri)))
+                    link_spans.append((start, end, _safe_href(str(uri))))
             elif feature_type == "app.bsky.richtext.facet#mention":
                 handle = feature.get("handle")
                 if handle:
@@ -143,11 +156,13 @@ def render_richtext(text: str, facets: list[Any] | None) -> SafeString:
             continue
         parts.append(escape(encoded[cursor:start].decode("utf-8")))
         label = encoded[start:end].decode("utf-8")
-        parts.append(f'<a href="{escape(href)}">{escape(label)}</a>')
+        if href:
+            parts.append(f'<a href="{escape(href)}">{escape(label)}</a>')
+        else:
+            parts.append(escape(label))
         cursor = end
     parts.append(escape(encoded[cursor:].decode("utf-8")))
     return mark_safe("".join(parts).replace("\n", "<br>"))
-
 
 def _normalize_post(feed_handle: str, item: dict[str, Any]) -> BlueskyPost | None:
     post = item.get("post") or {}
