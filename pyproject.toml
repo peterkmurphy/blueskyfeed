@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "blueskyfeed"
+version = "0.1.0"
+description = "A Django app for displaying a cached Bluesky author feed."
+readme = "README.md"
+license = { text = "BSD-3-Clause" }
+authors = [{ name = "Peter Murphy", email = "peterkmurphy@gmail.com" }]
+keywords = ["bluesky", "atproto", "django", "feed", "sidebar"]
+requires-python = ">=3.12"
+dependencies = ["Django >= 5.2"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Web Environment",
+  "Framework :: Django",
+  "Framework :: Django :: 5.2",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: BSD License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Internet :: WWW/HTTP :: Dynamic Content",
+]
+
+[project.urls]
+Homepage = "https://github.com/peterkmurphy/blueskyfeed"
+Repository = "https://github.com/peterkmurphy/blueskyfeed"
+
+[tool.setuptools.packages.find]
+include = ["blueskyfeed*"]
+
+[tool.setuptools.package-data]
+blueskyfeed = [
+  "templates/blueskyfeed/*.html",
+  "static/blueskyfeed/css/*.css",
+]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "tests.settings"
+testpaths = ["tests"]
+pythonpath = ["."]
