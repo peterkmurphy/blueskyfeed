@@ -1,0 +1,4 @@
+v0.1.0, 03/11/2026 -- Initial release. Cached Bluesky author feed Django app.
+v0.1.1, 16/12/2026 -- Fixed: facet links only allow http(s); other schemes
+                    render as plain text. Packaging moved to pyproject.toml.
+                    CI runs test/audit/build via the shared workflow.
